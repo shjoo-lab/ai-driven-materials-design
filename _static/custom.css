@@ -1,0 +1,2 @@
+/* Hide global figure numbers in captions */
+.caption-number { display: none; }
