@@ -1,4 +1,4 @@
-# AI-Driven Materials Design
+# Overview
 
 This course introduces how data, machine learning and atomistic simulation are used to understand and design materials, from crystal structures and materials databases to machine-learning interatomic potentials, generative models and LLM agents.
 

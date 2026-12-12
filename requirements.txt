@@ -1,1 +1,2 @@
 jupyter-book<2
+sphinx-book-theme==1.1.4  # same look as the Imperial MLforMaterials site (no top search bar)
