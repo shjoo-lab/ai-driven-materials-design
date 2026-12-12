@@ -17,9 +17,21 @@ Stable structures sit at minima, where all forces vanish. A structure relaxation
 
 To do any of this, we need a way to compute $E$ and the forces for any arrangement of atoms, many times over.
 
+```{figure} figures/n9_pes.png
+:width: 85%
+
+A one-dimensional slice through a potential energy surface (schematic). Minima are stable structures, the maximum between them is a transition state, and the force on an atom points downhill.
+```
+
 ## Two traditional options
 
 DFT computes energies and forces from quantum mechanics, without fitting to the material in question, and is accurate enough for many purposes. But it is expensive. For standard implementations the cost grows roughly with the cube of the number of electrons, so doubling the size of a system makes each calculation about eight times slower. In practice, DFT molecular dynamics is limited to a few hundred atoms and tens of picoseconds, far too small and short for many important phenomena.
+
+```{figure} figures/n9_scaling.png
+:width: 60%
+
+How computational cost grows with system size (schematic, arbitrary units). Doubling the number of atoms multiplies the cost of standard DFT by about eight but that of an MLIP only by about two.
+```
 
 Classical force fields write the energy as a simple analytical function of the positions: springs for bonds, angle terms, and pair potentials such as Lennard-Jones for non-bonded interactions. They are fast enough for millions of atoms and nanoseconds or longer. But their functional forms are fixed in advance and their parameters are fitted by hand for particular materials, so they are often inaccurate, and they generally cannot describe bonds breaking and forming.
 
@@ -36,6 +48,15 @@ where each $\varepsilon_i$ is predicted by a machine-learning model from the loc
 The forces are obtained by differentiating the predicted energy with respect to the atomic positions, using the automatic differentiation of Chapter 7. This guarantees that the forces are consistent with the energy, which is essential for stable molecular dynamics, where energy should be conserved.
 
 An MLIP is trained on a dataset of structures with DFT energies, forces and, for periodic systems, stresses. Forces are especially valuable training data: one structure of $N$ atoms provides one energy but $3N$ force components.
+
+```{admonition} Worked example: force from energy
+:class: note
+For two atoms with a simple harmonic bond, $E(r) = \tfrac{1}{2} k (r - r_0)^2$, with $k = 10$ eV/Å$^2$ and $r_0 = 2.35$ Å. At $r = 2.45$ Å,
+
+$$F = -\frac{dE}{dr} = -k(r - r_0) = -10 \times 0.10 = -1.0 \text{ eV/Å}.$$
+
+The negative sign means the force pulls the atoms back together. An MLIP does the same calculation, but with a neural network in place of the simple formula and automatic differentiation in place of pencil and paper.
+```
 
 The first widely used MLIPs, introduced in 2007, fed handcrafted descriptors of local environments into small neural networks. Most modern MLIPs are graph neural networks, in which message passing, as in Chapter 8, builds the description of each environment.
 
@@ -62,6 +83,17 @@ From an MD trajectory we can compute many properties. The radial distribution fu
 Many of the most important processes in materials require crossing an energy barrier: an ion hopping between sites in a solid electrolyte, a phase transition, a chemical reaction at a surface. If the barrier is high compared with the thermal energy, a crossing may happen only once in microseconds or longer, far beyond what plain MD can reach even with a fast MLIP.
 
 Enhanced sampling methods address this. They first identify one or a few collective variables, quantities that describe the progress of the event, such as the position of the hopping ion or the volume of the cell. Umbrella sampling runs a series of simulations, each restrained to a different window along the collective variable, and combines them. Metadynamics adds a history-dependent bias that gradually fills the energy valleys the system has already visited, pushing it to explore new regions. Because the bias is known, it can be removed afterwards to recover the free-energy landscape along the collective variable, including the heights of the barriers. These simulations need many long trajectories, which is exactly what MLIPs make affordable.
+
+```{admonition} Key idea
+:class: important
+An MLIP is only as good as its training data. Use foundation models to explore, and validate important results against DFT for the system you care about.
+```
+
+```{figure} figures/n9_metad.png
+:width: 100%
+
+The idea of metadynamics (schematic). Small bias potentials are added wherever the system has been, gradually filling the free-energy valley it is trapped in until it can cross the barrier into the next one.
+```
 
 ## Key terms
 

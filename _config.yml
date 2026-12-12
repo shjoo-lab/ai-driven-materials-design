@@ -15,3 +15,7 @@ launch_buttons:
 
 html:
   use_repository_button: true
+
+sphinx:
+  config:
+    numfig: false

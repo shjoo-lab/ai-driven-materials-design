@@ -19,11 +19,22 @@ Aleatoric uncertainty comes from noise in the data itself. Repeated measurements
 
 Epistemic uncertainty comes from the model's lack of knowledge. If the training set contains few compounds similar to the one being predicted, many different models would fit the data equally well and disagree about this compound. Epistemic uncertainty shrinks as relevant data are added. It is the kind of uncertainty most useful for guiding discovery, because it tells us where new data would help most.
 
+```{admonition} Key idea
+:class: important
+A prediction is only as useful as our knowledge of how wrong it might be. Good uncertainty estimates grow away from the training data and are checked for calibration.
+```
+
 ## Ensembles
 
 The simplest way to estimate epistemic uncertainty is to train several models that differ slightly and see how much they disagree. Where they agree, the data constrain the answer well; where they scatter, they do not. The spread of their predictions, for example the standard deviation, serves as the uncertainty.
 
 A random forest is already an ensemble: each tree is trained on a different random sample of the data, so the spread of the individual tree predictions gives an uncertainty estimate at no extra cost. For neural networks, a deep ensemble trains several networks from different random initialisations, typically five or ten, and combines them. Ensembles are simple and work with almost any model, but their uncertainties are not always well calibrated, and tree ensembles in particular can be overconfident far from the training data, because trees cannot extrapolate beyond the range of targets they have seen.
+
+```{figure} figures/n10_ensemble.png
+:width: 85%
+
+Eight models, each fitted to a different random resample of the same data. They agree where data are dense, and fan out in the gap between $x = 4$ and $x = 6$ and beyond $x = 7$. The spread is the ensemble's estimate of epistemic uncertainty.
+```
 
 ## Gaussian process regression
 
@@ -37,6 +48,12 @@ says that inputs closer than the length scale $\ell$ should have similar outputs
 
 After seeing the data, the GP gives for every new input a posterior distribution: a mean, which is the prediction, and a variance, which is the uncertainty. Near training points the variance is small; far from them it grows back towards the prior. A noise term in the kernel accounts for aleatoric uncertainty, so the GP need not pass exactly through noisy data.
 
+```{figure} figures/n10_gp.png
+:width: 100%
+
+Gaussian process regression. Left: random functions drawn from the prior defined by an RBF kernel. Right: after observing four points, the functions that remain plausible agree near the data and spread out between and beyond them. The shaded band is the 95% interval.
+```
+
 The kernel's hyperparameters, such as the length scale and noise level, are learned by maximising the marginal likelihood, a measure of how well the model explains the data that automatically balances fit against complexity. Giving each feature its own length scale, a choice called automatic relevance determination, lets the GP learn which features matter: a short length scale means the output changes quickly with that feature.
 
 GPs work very well for small datasets, from tens to a few thousand points, and their uncertainties are usually more meaningful than those of ensembles. Their main limitation is cost: exact GP training scales with the cube of the number of training points, so they become impractical for very large datasets without approximations.
@@ -46,6 +63,17 @@ GPs work very well for small datasets, from tens to a few thousand points, and t
 An uncertainty estimate is only useful if it means what it claims. A model is well calibrated if its stated uncertainties match its actual errors. For Gaussian error bars, about 68% of true values should lie within one predicted standard deviation of the prediction, and about 95% within two. If only 40% fall within one standard deviation, the model is overconfident; if 95% fall within one, it is underconfident.
 
 Calibration is checked on held-out data, by comparing the expected and observed fractions of points within intervals of different widths. A calibration plot shows the observed fraction against the expected one; a well-calibrated model lies on the diagonal. Poorly calibrated uncertainties can sometimes be corrected by rescaling them using a validation set.
+
+```{admonition} Worked example: checking coverage
+:class: note
+A model predicts band gaps for 200 test compounds, each with a standard deviation. For 118 of them the true value lies within one standard deviation of the prediction, and for 176 within two. The observed fractions are 59% and 88%, compared with 68% and 95% expected for well-calibrated Gaussian errors. The model is somewhat overconfident: its error bars are too narrow.
+```
+
+```{figure} figures/n10_calibration.png
+:width: 50%
+
+A calibration plot (schematic). For an overconfident model, fewer true values fall inside the predicted intervals than claimed; for an underconfident model, more do.
+```
 
 ## Out-of-distribution predictions
 

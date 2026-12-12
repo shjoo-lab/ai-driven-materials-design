@@ -21,11 +21,37 @@ In each round of message passing, three things happen. First, every neighbour $j
 
 After one round, each atom's state reflects its immediate neighbours. After a second round, it also reflects its neighbours' neighbours, because they influenced the messages it received. After $T$ rounds, an atom has, indirectly, gathered information from everything within $T$ steps on the graph. Three to six rounds are common.
 
+```{admonition} Worked example: one round of message passing
+:class: note
+Use one-number states to keep the arithmetic simple. Atom $i$ has state $h_i = 1.0$ and three neighbours. Suppose the message network returns $m_{i1} = 0.2$, $m_{i2} = 0.5$ and $m_{i3} = -0.1$. Summing the messages and updating gives
+
+$$h_i \leftarrow 1.0 + (0.2 + 0.5 - 0.1) = 1.6.$$
+
+In a real network each state is a vector of, say, 64 numbers and each message is computed by a small neural network, but the sum and update are exactly the same.
+```
+
+```{figure} figures/n8_receptive.png
+:width: 100%
+
+How far information travels in message passing. The orange atom starts knowing only its own element. After one round it has received messages from its direct neighbours (green); after two rounds, from their neighbours too.
+```
+
 Finally, to predict a property of the whole crystal, a readout step combines all atom states into one vector, usually by averaging or summing, and a small MLP maps that vector to the prediction. The whole network, embeddings, message functions and readout, is trained end to end by backpropagation.
+
+```{figure} figures/n8_pipeline.png
+:width: 100%
+
+The structure of a graph neural network for crystal properties.
+```
 
 ## Symmetry built in
 
 Message passing respects the symmetries of physics by construction. Because messages are aggregated by summation or averaging, the order in which atoms are listed has no effect. Because edges carry only distances, translating or rotating the whole crystal changes nothing. These are exactly the invariances asked of a good representation in Chapter 4, but here they are guaranteed by the architecture rather than learned from data. This saves data, because the network does not have to see a structure in every orientation to learn that orientation does not matter.
+
+```{admonition} Key idea
+:class: important
+A GNN learns its own description of each atom's environment, and the symmetries of physics are built into how it does so.
+```
 
 Distances alone do not capture everything. Bond angles, for example, distinguish structures that have identical neighbour distances. Some GNNs therefore include angles explicitly, and the equivariant networks discussed in Chapter 9 go further, passing vectors rather than plain numbers as messages.
 

@@ -13,6 +13,12 @@ The previous chapters were about predicting properties. But a prediction is rare
 
 The most direct approach is screening. Start with a large list of candidates, for example every compound in a database or every substitution of one element for another in a known structure. Apply a sequence of filters of increasing cost: first cheap rules, such as charge balance; then machine-learning predictions of stability and of the target property; then DFT calculations for the survivors; and finally experiments for a handful of the most promising. Because each stage removes most candidates, the expensive stages see only a few.
 
+```{figure} figures/n11_funnel.png
+:width: 85%
+
+A screening funnel (numbers illustrative). Cheap filters remove most candidates so that expensive calculations and experiments are spent only on the most promising ones.
+```
+
 Screening works well when the list of candidates is fixed and the models are reliable. It has two weaknesses. It cannot propose candidates that are not on the list, and it does not learn as it goes: the results of the expensive stages are not used to improve the cheap ones.
 
 ## Active learning
@@ -46,7 +52,28 @@ $$\text{EI}(x) = (\mu - y^*)\,\Phi(z) + \sigma\,\phi(z), \qquad z = \frac{\mu - 
 
 where $\Phi$ and $\phi$ are the cumulative distribution and density of the standard normal distribution. EI is large when the prediction is good, when the uncertainty is large, or both, which gives a natural balance. It is the most widely used acquisition function.
 
+```{admonition} Worked example: choosing with UCB
+:class: note
+Three candidates have predicted means and uncertainties $(\mu, \sigma) = (5.0, 0.1)$, $(4.0, 1.0)$ and $(3.0, 2.0)$. With $\kappa = 0$ (pure exploitation) the first is chosen. With $\kappa = 2$ the scores are
+
+$$5.0 + 0.2 = 5.2, \qquad 4.0 + 2.0 = 6.0, \qquad 3.0 + 4.0 = 7.0,$$
+
+so the third candidate, poorly predicted but highly uncertain, is chosen. The value of $\kappa$ decides how much the search is willing to gamble.
+```
+
+```{figure} figures/n11_bo.png
+:width: 100%
+
+Three steps of Bayesian optimisation on a hidden one-dimensional function. Top: the surrogate model and its uncertainty after each experiment. Bottom: expected improvement; the next experiment (dashed line) goes where it is largest. Uncertainty collapses wherever an experiment lands.
+```
+
 In practice, BO in materials science must often handle more than one candidate at a time, because laboratories run several syntheses in parallel; batch BO selects a diverse set of candidates in one round. It must also handle constraints, such as a material having to be stable, and several competing objectives, such as high conductivity and low cost. With several objectives there is rarely a single best material, but a set of best compromises, called the Pareto front, which multi-objective BO tries to map.
+
+```{figure} figures/n11_pareto.png
+:width: 55%
+
+A Pareto front for two objectives that should both be high. Every grey point is beaten on both objectives by some point on the front; points on the front can only be improved in one objective at the expense of the other.
+```
 
 BO has been used to optimise compositions of alloys and perovskites, synthesis conditions, processing parameters and device fabrication, often finding good solutions in tens of experiments where a grid search would need hundreds.
 
@@ -55,6 +82,12 @@ BO has been used to optimise compositions of alloys and perovskites, synthesis c
 Reinforcement learning (RL) is a different framework for learning to make decisions. An agent interacts with an environment by taking actions. After each action it observes the new state of the environment and receives a reward. Over many episodes, it learns a policy, a rule for choosing actions in each state, that maximises the total reward it collects.
 
 RL is well suited to problems that involve long sequences of decisions in which the consequences of an action may appear only much later, such as playing a game, controlling a robot or planning a multi-step synthesis route. It has also been used to build structures one atom or fragment at a time. Its main drawback is that it typically needs many thousands of trials to learn a good policy, which in practice requires a fast simulator.
+
+```{figure} figures/n11_rl.png
+:width: 60%
+
+The reinforcement-learning loop. The agent acts, and the environment returns a new state and a reward.
+```
 
 The contrast with BO is instructive. BO chooses one candidate, or one batch, at a time and is designed to be efficient with tens of very expensive experiments. RL learns a strategy for long sequences of decisions but is hungry for trials. When each experiment is costly and the decision is essentially "which candidate next", BO is usually the right first tool.
 
@@ -65,6 +98,11 @@ Everything so far has been forward design: given a material, predict its propert
 Generative models make inverse design possible by learning the distribution of known materials and sampling new ones from it. Variational autoencoders (VAEs) learn to compress structures into points in a continuous latent space and to decode them back; new materials are generated by decoding new points, and the smooth latent space can be searched, for example with BO. Diffusion models, which have driven recent progress in image generation, learn to turn random noise into a realistic crystal step by step, reversing a process that gradually adds noise; they can be conditioned to steer generation towards target properties such as a given band gap or chemical system. Language models trained on text representations of crystal structures generate new structures token by token.
 
 Generated materials must be checked carefully. Are they valid, with sensible bond lengths and charge balance? Are they novel, rather than copies of training examples? Are they stable, close to the convex hull of Chapter 3? Typically a machine-learning interatomic potential relaxes the candidates, a property model screens them, DFT confirms the most promising, and only then are a few attempted in the laboratory. In this sense generative models widen the search space, while screening and Bayesian optimisation decide where to look within it.
+
+```{admonition} Key idea
+:class: important
+Prediction is not the goal; good decisions are. Uncertainty-aware methods such as Bayesian optimisation turn a model into a strategy for choosing the next experiment.
+```
 
 ## Closing the loop
 
