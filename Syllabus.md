@@ -9,10 +9,10 @@ Two 75-minute sessions per week: a lecture and a Colab lab.
 | 1 | Orientation | – |
 | 2 | 1. Python Essentials | Weekly labs start |
 | 3 | 2. ML Basics | HW1 out |
-| 4 | 3. Regression | HW1 due |
-| 5 | 4. Materials Data | HW2 out |
-| 6 | 5. Featurization | HW2 due |
-| 7 | 6. Trees and Classification | – |
+| 4 | 3. Materials Data | HW1 due |
+| 5 | 4. Featurization | HW2 out |
+| 6 | 5. Regression | HW2 due |
+| 7 | 6. Classification & Clustering | – |
 | 8 | **Midterm exam** (Lectures 1–6) | – |
 | 9 | 7. Neural Networks | Project proposal; HW3 out |
 | 10 | 8. Graph Networks | HW3 due |
