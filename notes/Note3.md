@@ -13,7 +13,18 @@ That information has two parts. The lattice is the repeating box, called the uni
 
 Positions are usually written as fractional coordinates $(u, v, w)$, meaning that the atom sits at $u\mathbf{a}_1 + v\mathbf{a}_2 + w\mathbf{a}_3$. Fractional coordinates stay simple whatever the shape of the cell: a corner is always $(0, 0, 0)$ and the body centre is always $(0.5, 0.5, 0.5)$. To measure distances we convert them to Cartesian coordinates in Angstrom.
 
+```{figure} figures/n3_lattice.png
+:width: 70%
+
+A two-dimensional crystal. The unit cell (solid outline) is spanned by lattice vectors $\mathbf{a}_1$ and $\mathbf{a}_2$ and contains a basis of two atoms, one at the corner and one at fractional coordinates (0.5, 0.5). Repeating the cell gives the whole crystal (faded atoms are periodic images).
+```
+
 Because the unit cell repeats, the crystal obeys periodic boundary conditions. An atom near one face of the cell has neighbours in the next copy of the cell. Any calculation of distances, bonds or neighbours must include these periodic images, otherwise atoms near the edges would appear to be missing neighbours. Libraries such as pymatgen and ASE handle this automatically.
+
+```{admonition} Worked example: fractional to Cartesian
+:class: note
+In a cubic cell with $a = 3.905$ Å, the lattice vectors are $(3.905, 0, 0)$, $(0, 3.905, 0)$ and $(0, 0, 3.905)$ Å. The Ti atom of SrTiO$_3$ at fractional coordinates $(0.5, 0.5, 0.5)$ therefore sits at Cartesian position $(1.95, 1.95, 1.95)$ Å. An O atom at $(0.5, 0.5, 0)$ sits at $(1.95, 1.95, 0)$ Å, a distance of $1.95$ Å from Ti, which is the Ti-O bond length.
+```
 
 ## Symmetry
 
@@ -41,7 +52,23 @@ The formation energy is the energy of a compound relative to its constituent ele
 
 That is where the convex hull comes in. Imagine plotting the formation energy of every known compound in a chemical system, say Li-Fe-O, against composition. The lowest-energy combinations form a lower boundary, the convex hull. A compound that lies on the hull cannot lower its energy by decomposing into any combination of other phases: it is thermodynamically stable at zero temperature. The energy above hull measures how far a compound lies above this boundary. Zero means stable. Small positive values, up to a few tens of meV per atom, often still correspond to materials that can be made, because kinetics, temperature and synthesis conditions can stabilise them. Large values suggest a material that will be hard or impossible to make.
 
+```{admonition} Worked example: energy above hull
+:class: note
+In the figure, AB has a formation energy of $-0.33$ eV/atom at a B fraction of 0.5. The hull at that composition is the straight line between A$_2$B ($x = 1/3$, $-0.52$ eV/atom) and AB$_3$ ($x = 3/4$, $-0.30$ eV/atom). Interpolating, the hull energy at $x = 0.5$ is about $-0.43$ eV/atom, so the energy above hull of AB is $-0.33 - (-0.43) = 0.10$ eV/atom.
+```
+
+```{figure} figures/n3_hull.png
+:width: 80%
+
+A convex hull for a hypothetical binary system A-B (illustrative energies). Compounds on the hull are thermodynamically stable. AB lies 0.10 eV/atom above the hull: it would lower its energy by decomposing into A$_2$B and AB$_3$.
+```
+
 The band gap is the energy difference between the highest occupied and the lowest unoccupied electronic states. It is zero for metals and positive for semiconductors and insulators. Remember that DFT band gaps computed with PBE are usually too small.
+
+```{admonition} Key idea
+:class: important
+A negative formation energy does not mean a compound is stable. Stability is judged against all competing phases, which is what the energy above hull measures.
+```
 
 ## Materials databases
 
@@ -58,6 +85,12 @@ Raw data rarely go straight into a model. Typical problems include duplicates, w
 Data are only valuable if others can find and reuse them. The FAIR principles, published in 2016, ask that scientific data be findable, accessible, interoperable and reusable. For materials data this has three practical consequences.
 
 The first is metadata, the data about the data. A band gap of 1.1 eV is meaningless without knowing whether it was measured or calculated, with which method and functional, with which code and settings, and for which structure. Good metadata make a number interpretable and reproducible.
+
+```{figure} figures/n3_metadata.png
+:width: 85%
+
+A single number and the metadata needed to interpret and reproduce it.
+```
 
 The second is shared vocabulary. If one database calls a quantity "band gap" and another "Eg", and they define it slightly differently, combining them is error-prone. An ontology is a formal, shared definition of the concepts in a field and of the relations between them. It allows computers, not just people, to know that two datasets mean the same thing. We return to ontologies in Chapter 12, where they provide the schema of a knowledge graph.
 

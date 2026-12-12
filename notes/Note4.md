@@ -35,6 +35,23 @@ A more powerful idea is to describe a compound through the properties of its ele
 
 The Magpie feature set does exactly this, and produces more than a hundred features from a formula. It is implemented in the matminer library and remains a strong baseline for composition-based prediction. Its great advantage is that it encodes chemical knowledge: elements with similar properties give similar features, so the model can generalise from one element to its chemical relatives.
 
+```{admonition} Worked example: fraction-weighted statistics
+:class: note
+For Al$_2$O$_3$, the atomic fractions are 0.4 (Al) and 0.6 (O). With atomic numbers 13 and 8:
+
+- mean $Z = 0.4 \times 13 + 0.6 \times 8 = 10.0$,
+- minimum $Z = 8$, maximum $Z = 13$, range $= 5$,
+- average deviation $= 0.4 \times |13 - 10| + 0.6 \times |8 - 10| = 2.4$.
+
+Repeating this for about twenty elemental properties and several statistics gives the full Magpie vector.
+```
+
+```{figure} figures/n4_composition.png
+:width: 100%
+
+Two composition representations of Fe$_2$O$_3$. Left: element fractions, a sparse vector that is zero for almost every element. Right: three of the many property statistics that make up Magpie-style features, computed with pymatgen data.
+```
+
 Composition features also have a clear limit. They cannot distinguish polymorphs, so they cannot explain why diamond and graphite differ.
 
 ## Structure features
@@ -51,9 +68,20 @@ A graph is a set of nodes connected by edges. It is a natural language for struc
 
 The crystal graph has two attractive properties. It keeps the full connectivity of the structure rather than a summary of it. And it is naturally invariant to the order of atoms, to translations and to rotations, because it records only which atoms are neighbours and how far apart they are.
 
+```{figure} figures/n4_graph.png
+:width: 65%
+
+Building a crystal graph in two dimensions. The central atom is joined to the four neighbours inside the cutoff radius (dashed circle). Repeating this for every atom in the unit cell gives the graph.
+```
+
 The choice of cutoff matters. Too small, and some atoms are left without neighbours; too large, and every atom is connected to every other, so the graph carries little information while becoming expensive to process. Cutoffs of 4 to 6 Å are typical.
 
 A graph does not have a fixed length, so it cannot be fed directly to the models of the first half of the course. It is the input to graph neural networks, which learn their own features from it. We build such a network in Chapter 8.
+
+```{admonition} Key idea
+:class: important
+Composition features cannot see structure, structure features summarise it, and a crystal graph keeps it. More information needs more data to exploit, so the best choice depends on how much data you have.
+```
 
 ## Handcrafted and learned representations
 
@@ -68,6 +96,17 @@ Features usually live on very different scales. Atomic numbers run up to about 1
 $$x' = \frac{x - \mu}{\sigma},$$
 
 where $\mu$ and $\sigma$ are the mean and standard deviation of the feature. Crucially, $\mu$ and $\sigma$ must be computed from the training set only, and then applied unchanged to the validation and test sets. Computing them on the whole dataset is a subtle form of data leakage.
+
+```{admonition} Worked example: standardising one value
+:class: note
+Suppose the electronegativities in a training set have mean $\mu = 1.80$ and standard deviation $\sigma = 0.60$. Oxygen, with $X = 3.44$, becomes $x' = (3.44 - 1.80)/0.60 \approx 2.73$: it lies about 2.7 standard deviations above the average.
+```
+
+```{figure} figures/n4_scaling.png
+:width: 100%
+
+Atomic number and electronegativity for elements up to radon, before (left) and after (right) standardisation. After scaling, both features vary over a comparable range.
+```
 
 Features may also have missing values, for example an elemental property that is unknown for some elements. The simplest remedy is imputation, filling each gap with the mean or median of that feature in the training set. Sometimes it is better to drop a feature that is mostly missing, or the few materials that lack it. As always, the choice should be deliberate and recorded.
 

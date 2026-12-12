@@ -21,6 +21,21 @@ Repeating this step moves the parameters steadily towards a minimum. This is gra
 
 The step size $\eta$, called the learning rate, is a delicate choice. Too small, and training takes forever. Too large, and each step overshoots the valley, so the loss jumps around or even grows. In practice the learning rate is chosen by trial, and you will see both failures in the lab.
 
+```{admonition} Worked example: one gradient descent step
+:class: note
+Take the loss $L(w) = (w - 2)^2$, whose minimum is at $w = 2$. Its gradient is $dL/dw = 2(w - 2)$. Start at $w = -1$ with learning rate $\eta = 0.3$. The gradient there is $2(-1 - 2) = -6$, so
+
+$$w \leftarrow -1 - 0.3 \times (-6) = 0.8.$$
+
+One step has moved $w$ from 3 units away from the minimum to 1.2 units away. With $\eta = 1.1$ the same step would give $w = 5.6$, further away than before.
+```
+
+```{figure} figures/n5_gd.png
+:width: 100%
+
+Eight steps of gradient descent on the same loss, starting from the blue point, with three learning rates. Too small: slow progress. About right: fast convergence. Too large: each step overshoots and the weight bounces from side to side.
+```
+
 For large datasets, computing the gradient over every example at each step is expensive. Stochastic gradient descent estimates the gradient from a small random subset, a mini-batch, at each step. The estimates are noisy, but they are cheap, and on average they point the right way. This is how neural networks are trained.
 
 ## From straight lines to curves
@@ -34,6 +49,12 @@ More flexibility lets the model fit the training data better. Fit a polynomial o
 Prediction error on new data has two main sources besides irreducible noise. Bias is error from assumptions that are too simple: a straight line fitted to a curved trend misses systematically, however much data you have. Variance is error from sensitivity to the particular training examples: a very flexible model fitted to a different sample of data would give a very different curve.
 
 Simple models have high bias and low variance; flexible models have low bias and high variance. As flexibility increases, the training error keeps falling, but the error on new data first falls and then rises again. The best model sits at the bottom of that curve, and the validation set or cross-validation is how we find it.
+
+```{figure} figures/n5_biasvar.png
+:width: 80%
+
+Training and test error against model flexibility, averaged over many random samples of noisy data from the same curve. Training error falls steadily. Test error falls, then rises once the model starts fitting noise.
+```
 
 ## Regularisation
 
@@ -49,6 +70,12 @@ $$L_{\text{lasso}} = \frac{1}{n}\sum_i (y_i - \hat{y}_i)^2 + \alpha \sum_j |w_j|
 
 The strength $\alpha$ sets the balance between fitting the data and keeping the weights small. Both shrink the weights, but they behave differently. Ridge shrinks all weights smoothly. Lasso tends to set many weights exactly to zero, so it also selects features, which is useful when you have many more features than you need.
 
+```{figure} figures/n5_ridge_lasso.png
+:width: 100%
+
+How the eight weights of a linear model change as the regularisation strength grows (synthetic data in which only four features truly matter). Ridge shrinks every weight gradually; Lasso sets the unimportant weights to exactly zero.
+```
+
 ## Decision trees
 
 A decision tree takes a completely different approach. It predicts by asking a series of yes-or-no questions about the features, such as "is the mean electronegativity greater than 2.1?", following one branch or the other until it reaches a leaf. The prediction is the average target value of the training examples in that leaf.
@@ -56,6 +83,12 @@ A decision tree takes a completely different approach. It predicts by asking a s
 The tree is built greedily. At each step, the algorithm tries every feature and every threshold and chooses the split that most reduces the error in the two resulting groups. It repeats this in each group until a stopping rule is reached, such as a maximum depth.
 
 Trees have attractive properties. They capture non-linear relations and interactions between features naturally. They need no feature scaling, because each question compares a feature with a threshold. And a small tree can be read and understood by a person. Their weakness is that a deep tree overfits badly, and small changes in the data can produce a very different tree.
+
+```{figure} figures/n5_tree.png
+:width: 100%
+
+A decision tree of depth two on synthetic data. Left: the two splits divide feature space into three rectangles, and every compound in a rectangle receives the same prediction. Right: the same tree drawn as a sequence of questions.
+```
 
 ## Tree ensembles
 
@@ -66,6 +99,11 @@ A random forest trains hundreds of deep trees, each on a random sample of the tr
 Gradient boosting builds trees one after another. Each new tree, usually a shallow one, is trained to predict the errors left by the ensemble so far, and its prediction is added with a small weight, the learning rate. Step by step, the ensemble corrects its own mistakes. XGBoost and LightGBM are widely used implementations.
 
 On tabular data of the size common in materials science, from hundreds to tens of thousands of examples, tree ensembles are among the most accurate methods available, and they are the standard against which other methods should be compared.
+
+```{admonition} Key idea
+:class: important
+A single tree is easy to read but unstable. Averaging many trees (random forest) or adding many small corrections (boosting) gives accurate and robust models for tabular data.
+```
 
 ## Hyperparameters and grid search
 
