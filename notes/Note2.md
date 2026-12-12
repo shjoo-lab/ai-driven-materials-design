@@ -13,6 +13,15 @@ Machine learning turns this around. Instead of writing the rule, you collect exa
 
 Each example has two parts. The features, written as a vector $\mathbf{x}$, are the quantities we know in advance, such as atomic number, atomic radius and electronegativity. The target $y$ is the quantity we want to predict, here the melting point. A machine-learning model is a function $f$ that takes features and returns a prediction, $\hat{y} = f(\mathbf{x})$. The hat on $\hat{y}$ distinguishes the prediction from the true value $y$. Learning, or training, means choosing $f$ so that $\hat{y}$ is close to $y$ for the examples we have.
 
+```{admonition} Example: one row of training data
+:class: note
+| Element | Atomic number | Radius (Å) | Electronegativity | Melting point (K) |
+|---|---|---|---|---|
+| Fe | 26 | 1.40 | 1.83 | 1811 |
+
+The first four columns are the features $\mathbf{x}$; the melting point is the target $y$. A trained model receives only the features of a new element and returns $\hat{y}$.
+```
+
 ## Three kinds of problem
 
 Machine-learning problems come in three broad families, and recognising which one you face is the first step of any project.
@@ -24,6 +33,12 @@ In classification the target is a category: metal or non-metal, stable or unstab
 Regression and classification are both examples of supervised learning, because every training example comes with the correct answer, as if a supervisor had labelled it.
 
 In unsupervised learning there is no target at all. We have only the features, and we ask the algorithm to find structure in them: groups of similar materials, or a simple two-dimensional map of a high-dimensional dataset. Unsupervised learning is useful for exploring data before we know what questions to ask.
+
+```{figure} figures/n2_problem_types.png
+:width: 100%
+
+The three kinds of machine-learning problem. Left: regression predicts a number. Middle: classification predicts a category, separated here by a boundary. Right: unsupervised learning looks for structure, such as groups, without any labels.
+```
 
 The course covers all three. Regression comes first, in this chapter and in Chapter 5; classification and unsupervised learning follow in Chapter 6.
 
@@ -67,6 +82,15 @@ Squaring makes every error positive and punishes large errors more than small on
 
 The linear model is limited: it can only represent trends that are straight lines, or flat planes in many dimensions. But it is fast, it is easy to interpret, and it is an essential first step. If a sophisticated model cannot beat a linear one, something is wrong.
 
+```{admonition} Worked example: a linear prediction
+:class: note
+Suppose a trained model for melting point uses two features, the group number $x_1$ and the period $x_2$, with weights $w_1 = 60$ K, $w_2 = 150$ K and bias $b = 200$ K. For an element in group 8, period 4:
+
+$$\hat{y} = 60 \times 8 + 150 \times 4 + 200 = 480 + 600 + 200 = 1280 \text{ K}.$$
+
+The numbers are made up for illustration, but the arithmetic is exactly what a linear model does.
+```
+
 ## Fitting is not the same as predicting
 
 Here is the central idea of this chapter. A model that fits its training data well is not necessarily a good model. What we care about is how well it predicts materials it has never seen.
@@ -74,6 +98,12 @@ Here is the central idea of this chapter. A model that fits its training data we
 The two can be very different. Imagine a model so flexible that it can memorise every example: given an element it has seen, it returns the stored melting point exactly. Its training error is zero. Given a new element, it has nothing sensible to say. This failure is called overfitting. The model has learned the noise and quirks of its particular examples rather than the underlying pattern.
 
 The opposite failure, underfitting, happens when the model is too simple to capture a real pattern, such as a straight line fitted to a curved trend. Then the error is high on both the training data and new data. Good modelling means finding a model flexible enough to capture the pattern but not so flexible that it memorises noise. We return to this balance, the bias-variance trade-off, in Chapter 5.
+
+```{figure} figures/n2_fitting.png
+:width: 100%
+
+The same twelve noisy data points fitted by models of increasing flexibility. A straight line misses the trend (underfitting). A cubic follows it. A polynomial with as many parameters as data points passes through every point but swings wildly between them (overfitting).
+```
 
 ## Train, validation and test sets
 
@@ -85,6 +115,12 @@ Why three sets rather than two? Every time you look at a result and change somet
 
 A common split is about 70% for training, 15% for validation and 15% for testing, but the right proportions depend on how much data you have.
 
+```{figure} figures/n2_splits.png
+:width: 100%
+
+Top: a hold-out split. Bottom: 5-fold cross-validation, in which each fold takes a turn as the evaluation set while the model is trained on the other four.
+```
+
 ## Cross-validation
 
 With small datasets, such as the 80 or so elements in our melting-point example, a single split is risky. Whether a few unusual elements land in the training or the test set can change the result a lot.
@@ -92,6 +128,11 @@ With small datasets, such as the 80 or so elements in our melting-point example,
 k-fold cross-validation reduces this luck. The data are divided into $k$ equal parts, or folds. The model is trained on $k-1$ folds and evaluated on the remaining one, and this is repeated $k$ times so that every fold serves once as the evaluation set. The $k$ scores are then averaged. With $k = 5$, every example is used for evaluation exactly once and for training four times.
 
 Cross-validation gives not only an average score but also a spread. If the five scores are 480, 510, 450, 520 and 490 K, the model is consistent. If they are 200, 900, 350, 700 and 300 K, the average hides a model whose performance depends heavily on which examples it sees. Always report both the mean and the variation.
+
+```{admonition} Key idea
+:class: important
+Never judge a model by its training error. Judge it on data it has not seen, and keep the test set untouched until the very end.
+```
 
 ## Measuring error
 
@@ -117,9 +158,24 @@ compares the model with the simplest possible prediction, the mean $\bar{y}$. A 
 
 A parity plot, with true values on one axis and predicted values on the other, shows all of this at a glance. A perfect model puts every point on the diagonal.
 
+```{admonition} Worked example: computing the metrics by hand
+:class: note
+Three elements have true melting points of 1000, 1500 and 2000 K, and a model predicts 1100, 1400 and 2300 K. The errors are $-100$, $+100$ and $-300$ K.
+
+- MAE $= (100 + 100 + 300)/3 \approx 167$ K.
+- RMSE $= \sqrt{(100^2 + 100^2 + 300^2)/3} = \sqrt{36{,}667} \approx 191$ K. It is larger than the MAE because the one large error counts more.
+- The mean of the true values is 1500 K, so $\sum (y_i - \bar{y})^2 = 500^2 + 0 + 500^2 = 500{,}000$, and $\sum (y_i - \hat{y}_i)^2 = 110{,}000$. Hence $R^2 = 1 - 110{,}000/500{,}000 = 0.78$.
+```
+
 ## Always compare with a baseline
 
 A number on its own means little. Is an MAE of 700 K good? It depends on the alternative. The simplest alternative, called a baseline, is a model that ignores the features and always predicts the mean of the training targets. Any model worth using must clearly beat it. In more advanced work, the baseline is often the best existing method, and the question becomes whether a new model improves on it.
+
+```{figure} figures/n2_parity.png
+:width: 100%
+
+Parity plots for synthetic melting-point data. Left: the baseline predicts the mean for every element, so all points lie on a horizontal line and $R^2 = 0$. Right: a useful model places points close to the diagonal.
+```
 
 ## Data leakage
 
