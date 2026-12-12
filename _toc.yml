@@ -21,6 +21,18 @@ parts:
     title: "5. Regression"
   - file: notes/Note6
     title: "6. Classification & Clustering"
+  - file: notes/Note7
+    title: "7. Neural Networks"
+  - file: notes/Note8
+    title: "8. Graph Networks"
+  - file: notes/Note9
+    title: "9. Interatomic Potentials"
+  - file: notes/Note10
+    title: "10. Uncertainty"
+  - file: notes/Note11
+    title: "11. Materials Discovery"
+  - file: notes/Note12
+    title: "12. LLMs and Agents"
 - caption: Notebooks
   numbered: true
   chapters:
