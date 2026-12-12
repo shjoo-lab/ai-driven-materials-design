@@ -11,6 +11,8 @@ parts:
   chapters:
   - file: notes/Note1
     title: "1. Introduction"
+  - file: notes/Note2
+    title: "2. ML Basics"
 - caption: Notebooks
   numbered: true
   chapters:
