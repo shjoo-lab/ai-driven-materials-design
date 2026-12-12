@@ -10,7 +10,7 @@ Two 75-minute sessions per week: a lecture and a Colab lab.
 | 2 | 1. Python Essentials | Weekly labs start |
 | 3 | 2. ML Basics | HW1 out |
 | 4 | 3. Materials Data | HW1 due |
-| 5 | 4. Featurization | HW2 out |
+| 5 | 4. Representations | HW2 out |
 | 6 | 5. Regression | HW2 due |
 | 7 | 6. Classification & Clustering | – |
 | 8 | **Midterm exam** (Lectures 1–6) | – |
