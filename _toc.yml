@@ -6,6 +6,11 @@ parts:
   chapters:
   - file: Syllabus
   - file: Resources
+- caption: Lecture Notes
+  numbered: false
+  chapters:
+  - file: notes/Note1
+    title: "1. Introduction"
 - caption: Notebooks
   numbered: true
   chapters:
