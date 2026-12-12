@@ -1,0 +1,23 @@
+format: jb-book
+root: intro
+parts:
+  - caption: Course
+    chapters:
+      - file: syllabus
+      - file: project
+      - file: resources
+  - caption: Lectures
+    chapters:
+      - file: lectures/week01
+      - file: lectures/week02
+      - file: lectures/week03
+      - file: lectures/week04
+      - file: lectures/week05
+      - file: lectures/week06
+      - file: lectures/week07
+      - file: lectures/week09
+      - file: lectures/week10
+      - file: lectures/week11
+      - file: lectures/week12
+      - file: lectures/week13
+      - file: lectures/week14
