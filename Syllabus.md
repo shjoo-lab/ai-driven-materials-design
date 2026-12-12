@@ -4,23 +4,25 @@ Two 75-minute sessions per week: a lecture and a Colab lab.
 
 ## Schedule
 
-| Week | Lecture | Topic | Assignments |
-|---|---|---|---|
-| 1 | – | Orientation | – |
-| 2 | 1 | Python, NumPy and Pandas for Materials Data | Weekly labs start |
-| 3 | 2 | Crystal Structures and Materials Databases | HW1 out |
-| 4 | 3 | Featurization and Materials Space | HW1 due |
-| 5 | 4 | Machine Learning Landscape and Pipeline | HW2 out |
-| 6 | 5 | Regression | HW2 due |
-| 7 | 6 | Tree Models, Classification and Explainability | – |
-| 8 | – | **Midterm exam** (Lectures 1–6) | – |
-| 9 | 7 | Neural Network Fundamentals | Project proposal; HW3 out |
-| 10 | 8 | Graph Neural Networks for Crystals | HW3 due |
-| 11 | 9 | Machine-Learning Interatomic Potentials and Atomistic Simulation | – |
-| 12 | 10 | Uncertainty and Small Data | Project check-in |
-| 13 | 11 | Generative Models and Inverse Design | – |
-| 14 | 12 | LLMs and Agents for Materials Science | – |
-| 15 | – | **Final exam** (Lectures 7–12) | Project presentations (Week 15 or 16) |
+| Week | Lecture | Assignments |
+|---|---|---|
+| 1 | Orientation | – |
+| 2 | 1. Python Essentials | Weekly labs start |
+| 3 | 2. ML Basics | HW1 out |
+| 4 | 3. Regression | HW1 due |
+| 5 | 4. Materials Data | HW2 out |
+| 6 | 5. Featurization | HW2 due |
+| 7 | 6. Trees and Classification | – |
+| 8 | **Midterm exam** (Lectures 1–6) | – |
+| 9 | 7. Neural Networks | Project proposal; HW3 out |
+| 10 | 8. Graph Networks | HW3 due |
+| 11 | 9. Interatomic Potentials | – |
+| 12 | 10. Uncertainty | Project check-in |
+| 13 | 11. Materials Discovery | – |
+| 14 | 12. LLMs and Agents | – |
+| 15 | **Final exam** (Lectures 7–12) | Project presentations (Week 15 or 16) |
+
+No prior machine-learning knowledge is assumed. Lectures 7–12 focus on using pretrained models rather than building them from scratch.
 
 ## Assessment
 
