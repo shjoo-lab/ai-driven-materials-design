@@ -1,6 +1,7 @@
 title: AI-Driven Materials Design
 author: Se Hun Joo
 copyright: "2026"
+only_build_toc_files: true
 execute:
   execute_notebooks: "off"
 
