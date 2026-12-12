@@ -13,6 +13,14 @@ parts:
     title: "1. Introduction"
   - file: notes/Note2
     title: "2. ML Basics"
+  - file: notes/Note3
+    title: "3. Materials Data"
+  - file: notes/Note4
+    title: "4. Representations"
+  - file: notes/Note5
+    title: "5. Regression"
+  - file: notes/Note6
+    title: "6. Classification & Clustering"
 - caption: Notebooks
   numbered: true
   chapters:
