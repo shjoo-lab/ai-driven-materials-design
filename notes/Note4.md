@@ -9,6 +9,12 @@ Why every material must be turned into numbers before machine learning, what mak
 
 A machine-learning model only ever sees numbers. It cannot read a chemical formula or look at a crystal structure. Before any learning can happen, each material must be converted into a list of numbers, its representation, sometimes called its descriptor or feature vector.
 
+```{figure} figures/n4_pipeline.png
+:width: 100%
+
+A model never sees the material itself. A featurizer first turns the formula or structure of Fe$_2$O$_3$ into a fixed list of numbers (here the first few composition features from the worked example below), and only this vector reaches the model.
+```
+
 This step is easy to underestimate. Whatever information the representation leaves out, no model can recover. If two materials with very different properties receive identical representations, no algorithm, however clever, can tell them apart. Experience in materials informatics shows again and again that a better representation often improves results more than a better model.
 
 ```{figure} figures/n4_overview.png
